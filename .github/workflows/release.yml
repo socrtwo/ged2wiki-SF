@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v2.1)'
+        description: 'Release tag (e.g. v2.1.1)'
         required: true
-        default: 'v2.1'
+        default: 'v2.1.1'
       prerelease:
         description: 'Mark as pre-release?'
         type: boolean
@@ -94,6 +94,7 @@ jobs:
           | Linux    | \`gedcom2wiki-linux-v${VERSION}.tar.gz\`  | \`launch.sh\` + \`.desktop\` file  |
           | ChromeOS | \`gedcom2wiki-chromeos-v${VERSION}.zip\`  | PWA (install from Chrome)          |
           | Android  | \`gedcom2wiki-android-v${VERSION}.zip\`   | PWA (Add to Home Screen)           |
+          | Termux   | \`gedcom2wiki-termux-v${VERSION}.tar.gz\` | \`install.sh\` then \`gedcom2wiki\` command |
           | iOS      | \`gedcom2wiki-ios-v${VERSION}.zip\`       | PWA (Add to Home Screen)           |
 
           See \`SHA256SUMS.txt\` for checksums.
@@ -106,13 +107,14 @@ jobs:
 
           ## What's new in ${TAG}
 
-          - Added a ChromeOS distribution
-            (\`gedcom2wiki-chromeos-v${VERSION}.zip\`): the PWA plus
-            ChromeOS-specific install instructions, completing coverage
-            of all seven platforms (Web, Windows, macOS, Linux, ChromeOS,
-            Android, iOS).
-          - \`build-releases.sh\` now accepts the tag as an argument
-            (\`./build-releases.sh v${VERSION}\`).
+          - **Fixed:** the spouse in a second marriage was silently dropped
+            from the output (v2.1 and earlier). Output now matches the
+            original PHP converter on these files.
+          - Empty files, ancestry cycles, and lowercase tags no longer crash
+            the converter; files with no family links now return a warning.
+          - Added a Termux (Android command line) bundle with a
+            \`gedcom2wiki\` command: \`gedcom2wiki-termux-v${VERSION}.tar.gz\`.
+          - Added a test suite checked against the original PHP's output.
           EOF
           echo "Generated release notes:"
           cat release-notes.md
@@ -133,5 +135,6 @@ jobs:
             releases/gedcom2wiki-linux-v${{ steps.ver.outputs.version }}.tar.gz
             releases/gedcom2wiki-chromeos-v${{ steps.ver.outputs.version }}.zip
             releases/gedcom2wiki-android-v${{ steps.ver.outputs.version }}.zip
+            releases/gedcom2wiki-termux-v${{ steps.ver.outputs.version }}.tar.gz
             releases/gedcom2wiki-ios-v${{ steps.ver.outputs.version }}.zip
             releases/SHA256SUMS.txt

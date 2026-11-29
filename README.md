@@ -44,15 +44,16 @@ the direct links below:
 
 | Platform | Download | Launcher |
 |----------|----------|----------|
-| Web      | [`gedcom2wiki-web-v2.1.zip`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1/gedcom2wiki-web-v2.1.zip)           | open `index.html`           |
-| Windows  | [`gedcom2wiki-windows-v2.1.zip`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1/gedcom2wiki-windows-v2.1.zip)   | `launch.bat`                |
-| macOS    | [`gedcom2wiki-macos-v2.1.zip`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1/gedcom2wiki-macos-v2.1.zip)       | `launch.command`            |
-| Linux    | [`gedcom2wiki-linux-v2.1.tar.gz`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1/gedcom2wiki-linux-v2.1.tar.gz) | `launch.sh` + `.desktop`    |
-| ChromeOS | [`gedcom2wiki-chromeos-v2.1.zip`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1/gedcom2wiki-chromeos-v2.1.zip) | PWA (install from Chrome)   |
-| Android  | [`gedcom2wiki-android-v2.1.zip`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1/gedcom2wiki-android-v2.1.zip)   | PWA (Add to Home Screen)    |
-| iOS      | [`gedcom2wiki-ios-v2.1.zip`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1/gedcom2wiki-ios-v2.1.zip)           | PWA (Add to Home Screen)    |
+| Web      | [`gedcom2wiki-web-v2.1.1.zip`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1.1/gedcom2wiki-web-v2.1.1.zip)           | open `index.html`           |
+| Windows  | [`gedcom2wiki-windows-v2.1.1.zip`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1.1/gedcom2wiki-windows-v2.1.1.zip)   | `launch.bat`                |
+| macOS    | [`gedcom2wiki-macos-v2.1.1.zip`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1.1/gedcom2wiki-macos-v2.1.1.zip)       | `launch.command`            |
+| Linux    | [`gedcom2wiki-linux-v2.1.1.tar.gz`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1.1/gedcom2wiki-linux-v2.1.1.tar.gz) | `launch.sh` + `.desktop`    |
+| ChromeOS | [`gedcom2wiki-chromeos-v2.1.1.zip`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1.1/gedcom2wiki-chromeos-v2.1.1.zip) | PWA (install from Chrome)   |
+| Android  | [`gedcom2wiki-android-v2.1.1.zip`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1.1/gedcom2wiki-android-v2.1.1.zip)   | PWA (Add to Home Screen)    |
+| Termux   | [`gedcom2wiki-termux-v2.1.1.tar.gz`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1.1/gedcom2wiki-termux-v2.1.1.tar.gz) | `install.sh`, then `gedcom2wiki` |
+| iOS      | [`gedcom2wiki-ios-v2.1.1.zip`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1.1/gedcom2wiki-ios-v2.1.1.zip)           | PWA (Add to Home Screen)    |
 
-Checksums: [`SHA256SUMS.txt`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1/SHA256SUMS.txt)
+Checksums: [`SHA256SUMS.txt`](https://github.com/socrtwo/ged2wiki-SF/releases/download/v2.1.1/SHA256SUMS.txt)
 
 ## Quick start
 
@@ -83,6 +84,21 @@ The launcher opens `index.html` in your default browser.
    works for testing.
 3. Open the URL on your phone.
 4. Use the browser's **"Add to Home Screen"** option to install as a PWA.
+
+### Install on Android with Termux (command line)
+
+For a no-browser option, the Termux bundle adds a `gedcom2wiki` command.
+Install [Termux from F-Droid](https://f-droid.org/packages/com.termux/)
+(the Play Store build is outdated), then:
+
+```bash
+termux-setup-storage                     # once: lets Termux read your files
+tar -xzf ~/storage/shared/Download/gedcom2wiki-termux-v2.1.1.tar.gz
+cd gedcom2wiki-termux-v2.1.1 && ./install.sh
+gedcom2wiki ~/storage/shared/Download/family.ged -o ~/storage/shared/Download/tree.txt
+```
+
+The same CLI works anywhere Node.js runs: `node gedcom2wiki-cli.js family.ged`.
 
 ### Install on ChromeOS
 
@@ -129,9 +145,10 @@ console.log(output);
 | `manifest.webmanifest`    | PWA manifest                             |
 | `sw.js`                   | Service worker for offline use           |
 | `icon.svg` / `icon-*.png` | App icons                                |
+| `gedcom2wiki-cli.js`      | Command-line interface (Termux bundle)   |
 | `sample.ged`              | Example GEDCOM input                     |
 | `tests/`                  | Test suite (`node tests/run.js`) and fixtures |
-| `build-releases.sh`       | Build all seven platform distributions   |
+| `build-releases.sh`       | Build all eight platform distributions   |
 | `releases/`               | Prebuilt unsigned distribution archives  |
 
 ## Tests
@@ -154,18 +171,19 @@ family returns a warning instead of a silently empty tree.
 ## Build distributions locally
 
 ```bash
-./build-releases.sh v2.1   # or just ./build-releases.sh for the default version
+./build-releases.sh v2.1.1   # or just ./build-releases.sh for the default version
 ```
 
-Produces all seven platform bundles in `releases/`:
+Produces all eight platform bundles in `releases/`:
 
-- `gedcom2wiki-web-v2.1.zip`
-- `gedcom2wiki-windows-v2.1.zip`
-- `gedcom2wiki-macos-v2.1.zip`
-- `gedcom2wiki-linux-v2.1.tar.gz`
-- `gedcom2wiki-chromeos-v2.1.zip`
-- `gedcom2wiki-android-v2.1.zip`
-- `gedcom2wiki-ios-v2.1.zip`
+- `gedcom2wiki-web-v2.1.1.zip`
+- `gedcom2wiki-windows-v2.1.1.zip`
+- `gedcom2wiki-macos-v2.1.1.zip`
+- `gedcom2wiki-linux-v2.1.1.tar.gz`
+- `gedcom2wiki-chromeos-v2.1.1.zip`
+- `gedcom2wiki-android-v2.1.1.zip`
+- `gedcom2wiki-termux-v2.1.1.tar.gz`
+- `gedcom2wiki-ios-v2.1.1.zip`
 
 All archives are **unsigned**. On macOS and Windows you may need to
 allow the launcher explicitly on first run.
@@ -175,9 +193,9 @@ allow the launcher explicitly on first run.
 1. Bump the default version in `build-releases.sh` (or pass the tag as an
    argument, e.g. `./build-releases.sh v2.2`) and commit.
 2. Go to **Actions &rarr; Release gedcom2wiki &rarr; Run workflow**.
-3. Enter the tag (e.g. `v2.1`) and click **Run workflow**.
+3. Enter the tag (e.g. `v2.1.1`) and click **Run workflow**.
 
-The workflow smoke-tests the converter, builds all seven archives,
+The workflow smoke-tests the converter, builds all eight archives,
 computes SHA-256 checksums, generates release notes, and publishes a
 GitHub Release with the archives attached.
 
@@ -193,10 +211,11 @@ GitHub Release with the archives attached.
   (`gedcom2wiki-chromeos-v2.1.zip`), completing coverage of all seven
   platforms; `build-releases.sh` now accepts the version tag as an
   argument.
-- **Unreleased**: fixed a port bug that silently dropped the spouse in a
+- **v2.1.1** (2026): fixed a port bug that silently dropped the spouse in a
   second marriage (the original PHP handled it); inputs that crashed the
   converter (empty files, ancestry cycles, lowercase tags) are now handled;
-  added a test suite checked against the original PHP's output.
+  added a test suite checked against the original PHP's output; added a
+  Termux (Android command line) bundle with a `gedcom2wiki` command.
 
 ## License
 

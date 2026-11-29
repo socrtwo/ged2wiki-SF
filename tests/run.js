@@ -53,5 +53,21 @@ test('wide family (25 children) keeps everyone and warns about the 80-tile limit
   assert.ok(r.warning);
 });
 
+const { spawnSync } = require('child_process');
+const cli = (args, input) => spawnSync(process.execPath, [path.join(__dirname, '..', 'gedcom2wiki-cli.js'), ...args],
+  { input, encoding: 'utf8' });
+test('CLI output matches the original PHP golden file', () => {
+  const r = cli([path.join(__dirname, 'fixtures', 'multi-marriage.ged')]);
+  assert.strictEqual(r.status, 0);
+  assert.strictEqual(r.stdout, fx('multi-marriage.expected.txt'));
+});
+test('CLI reads stdin and reports bad input with a non-zero exit', () => {
+  assert.strictEqual(cli(['-'], fx('sample.ged')).stdout, fx('sample.expected.txt'));
+  const bad = cli(['-'], '');
+  assert.strictEqual(bad.status, 1);
+  assert.match(bad.stderr, /No individuals/);
+  assert.strictEqual(cli(['/nonexistent.ged']).status, 1);
+});
+
 console.log(failed ? `\n${failed} test(s) failed` : '\nAll tests passed');
 process.exit(failed ? 1 : 0);

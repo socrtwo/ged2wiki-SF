@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build unsigned release bundles for Windows, macOS, Linux, ChromeOS, Android, iOS, Web.
+# Build unsigned release bundles for Windows, macOS, Linux, ChromeOS, Android, Termux, iOS, Web.
 # All targets wrap the same static PWA; desktop variants add a platform launcher.
 # Usage: ./build-releases.sh [vX.Y]   (or VERSION=X.Y ./build-releases.sh)
 set -euo pipefail
@@ -7,7 +7,7 @@ set -euo pipefail
 if [ "$#" -ge 1 ] && [ -n "$1" ]; then
   VERSION="${1#v}"
 else
-  VERSION="${VERSION:-2.1}"
+  VERSION="${VERSION:-2.1.1}"
 fi
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 REL="$ROOT/releases"
@@ -150,6 +150,72 @@ To run directly from this bundle without installing:
 All conversion runs locally in the browser; no data leaves the device.
 EOF
 (cd "$STAGE" && zip -qr "$REL/gedcom2wiki-chromeos-v$VERSION.zip" "gedcom2wiki-chromeos-v$VERSION")
+
+echo "==> Building Termux (Android command line)"
+TRM="$STAGE/gedcom2wiki-termux-v$VERSION"
+mkdir -p "$TRM"
+for f in gedcom2wiki.js gedcom2wiki-cli.js sample.ged LICENSE; do cp "$ROOT/$f" "$TRM/"; done
+cat > "$TRM/install.sh" <<'EOF'
+#!/usr/bin/env bash
+# gedcom2wiki installer for Termux (also works on any Linux/macOS shell).
+# Installs Node.js if needed, copies the converter, and adds a `gedcom2wiki` command.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+PREFIX="${PREFIX:-/usr/local}"
+DEST="$PREFIX/share/gedcom2wiki"
+BIN="$PREFIX/bin"
+
+if ! command -v node >/dev/null 2>&1; then
+  if command -v pkg >/dev/null 2>&1; then
+    echo "Installing Node.js with pkg..."
+    pkg install -y nodejs
+  else
+    echo "Node.js is required. Install it first (Termux: pkg install nodejs)." >&2
+    exit 1
+  fi
+fi
+
+mkdir -p "$DEST" "$BIN"
+cp "$HERE/gedcom2wiki.js" "$HERE/gedcom2wiki-cli.js" "$HERE/sample.ged" "$DEST/"
+cat > "$BIN/gedcom2wiki" <<WRAP
+#!/usr/bin/env sh
+exec node "$DEST/gedcom2wiki-cli.js" "\$@"
+WRAP
+chmod +x "$BIN/gedcom2wiki"
+
+echo
+echo "Installed. Try it:"
+echo "  gedcom2wiki $DEST/sample.ged"
+echo "  gedcom2wiki ~/storage/shared/Download/family.ged -o ~/storage/shared/Download/tree.txt"
+EOF
+chmod +x "$TRM/install.sh"
+cat > "$TRM/INSTALL-TERMUX.txt" <<'EOF'
+gedcom2wiki - Termux (Android command line) bundle
+
+Runs the converter in Termux, no browser needed. Unsigned; no root.
+
+Install Termux from F-Droid (https://f-droid.org/packages/com.termux/).
+The Play Store build is outdated and its package repositories no longer work.
+
+1. Let Termux read your phone's files (once):
+     termux-setup-storage
+2. Copy this archive into your Downloads folder, then in Termux:
+     cd ~
+     tar -xzf ~/storage/shared/Download/gedcom2wiki-termux-*.tar.gz
+     cd gedcom2wiki-termux-*
+     ./install.sh
+3. Convert a file:
+     gedcom2wiki ~/storage/shared/Download/family.ged
+     gedcom2wiki ~/storage/shared/Download/family.ged -o ~/storage/shared/Download/tree.txt
+   Open tree.txt in any app and paste it into your wiki.
+
+No installing needed? This also works from the extracted folder:
+     node gedcom2wiki-cli.js sample.ged
+
+All conversion happens on your device; nothing is uploaded.
+EOF
+tar -C "$STAGE" -czf "$REL/gedcom2wiki-termux-v$VERSION.tar.gz" "gedcom2wiki-termux-v$VERSION"
 
 echo "==> Building Android (PWA bundle)"
 AND="$STAGE/gedcom2wiki-android-v$VERSION"
