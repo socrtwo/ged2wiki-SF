@@ -195,8 +195,11 @@ gedcom2wiki - Termux (Android command line) bundle
 
 Runs the converter in Termux, no browser needed. Unsigned; no root.
 
-Install Termux from F-Droid (https://f-droid.org/packages/com.termux/).
-The Play Store build is outdated and its package repositories no longer work.
+Get Termux from F-Droid (https://f-droid.org/packages/com.termux/) or the
+Termux GitHub releases; the Termux project recommends those. A build is also
+on Google Play, which the project labels experimental (it may lack features),
+and it is fine to try if you already have it. Do not mix sources: install
+Termux and its add-ons from the same one, and uninstall one before the other.
 
 1. Let Termux read your phone's files (once):
      termux-setup-storage
