@@ -88,10 +88,11 @@ The launcher opens `index.html` in your default browser.
 ### Install on Android with Termux (command line)
 
 For a no-browser option, the Termux bundle adds a `gedcom2wiki` command.
-Install [Termux from F-Droid](https://f-droid.org/packages/com.termux/)
-(recommended by the Termux project; the Google Play build is labelled
-experimental by them but should also work for this, and don't mix sources),
-then:
+Install Termux from [Google Play](https://play.google.com/store/apps/details?id=com.termux)
+(actively updated; last seen Oct 2026) or from
+[F-Droid](https://f-droid.org/packages/com.termux/) (last seen May 2025).
+Pick one source and don't mix them, since the builds use different signing
+keys. Then:
 
 ```bash
 termux-setup-storage                     # once: lets Termux read your files
