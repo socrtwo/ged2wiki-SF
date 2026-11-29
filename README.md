@@ -89,7 +89,9 @@ The launcher opens `index.html` in your default browser.
 
 For a no-browser option, the Termux bundle adds a `gedcom2wiki` command.
 Install [Termux from F-Droid](https://f-droid.org/packages/com.termux/)
-(the Play Store build is outdated), then:
+(recommended by the Termux project; the Google Play build is labelled
+experimental by them but should also work for this, and don't mix sources),
+then:
 
 ```bash
 termux-setup-storage                     # once: lets Termux read your files
