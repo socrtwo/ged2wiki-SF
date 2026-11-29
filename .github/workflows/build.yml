@@ -22,6 +22,9 @@ jobs:
       - name: Syntax-check JavaScript
         run: node --check gedcom2wiki.js
 
+      - name: Run converter tests
+        run: node tests/run.js
+
       - name: Run converter against sample.ged
         run: |
           node -e "
