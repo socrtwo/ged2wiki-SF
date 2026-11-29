@@ -35,10 +35,10 @@
       const test = (parts[1] || '').trim();
       if (test.length > 0 && test[0] === '@' && test[test.length - 1] === '@') {
         rec.ref = test;
-        rec.tag = (parts[2] || '').trim();
+        rec.tag = (parts[2] || '').trim().toUpperCase();
         parts.splice(0, 3);
       } else {
-        rec.tag = test;
+        rec.tag = test.toUpperCase();
         parts.splice(0, 2);
       }
       rec.val = parts.join(' ');
@@ -145,8 +145,10 @@
       if (recs[i].tag.trim() !== 'INDI') continue;
       if (recs[i].up.length === 0) recs[i].glevel = 0;
     }
+    const onPath = new Set(); // guards against ancestry cycles (a person who is their own ancestor)
     function getLevels(i) {
-      if (recs[i].glevel === undefined) return;
+      if (recs[i].glevel === undefined || onPath.has(i)) return;
+      onPath.add(i);
       const arr = recs[i].down;
       for (let a = 0; a < arr.length; a++) {
         recs[arr[a]].glevel = recs[i].glevel + 1;
@@ -158,6 +160,7 @@
           getLevels(arr[a]);
         }
       }
+      onPath.delete(i);
     }
     for (let i = 0; i < recs.length; i++) {
       if (recs[i].tag.trim() === 'INDI') getLevels(i);
@@ -580,7 +583,8 @@
     for (let i = 0; i < Lines.length; i++) {
       for (let k = 0; k < Lines[i].length; k++) {
         for (let j = 0; j < members.length; j++) {
-          if (members[j] === Lines[i][k]) {
+          // Cells can be numbers or numeric strings (see sanitizeTile's 'x' prefix), so compare as strings.
+          if (Lines[i][k] !== '' && String(members[j]) === String(Lines[i][k])) {
             const idx = Lines[i].length - m;
             Lines[i][idx] = recs[members[j]].boxtext + '=[[' + recs[members[j]].text.trim() + ']]';
             Lines[i][k] = recs[members[j]].boxtext.trim();
@@ -660,6 +664,11 @@
 
   function gedcom2wiki(text) {
     const recs = parseRecords(text);
+    const individualCount = recs.filter(r => r.tag === 'INDI').length;
+    const familyCount = recs.filter(r => r.tag === 'FAM').length;
+    if (individualCount === 0) {
+      throw new Error('No individuals (INDI records) found - is this a GEDCOM file?');
+    }
     buildChildren(recs);
     linkFamilies(recs);
     buildDown(recs);
@@ -718,9 +727,17 @@
     replaceCodes(Lines, members, recs);
     replaceSpaces(Lines);
 
-    const { output, warning } = buildOutput(Lines);
-    const individualCount = recs.filter(r => r.tag.trim() === 'INDI').length;
-    const familyCount = recs.filter(r => r.tag.trim() === 'FAM').length;
+    if (Lines.length === 0) {
+      return { output: '', warning: 'No family relationships found, so there is no tree to draw. ' +
+        'Individuals that are not linked to a family (FAMS/FAMC) are omitted.', individualCount, familyCount };
+    }
+    const built = buildOutput(Lines);
+    const output = built.output;
+    let warning = built.warning;
+    if (output.indexOf('=[[') === -1) {
+      warning = 'No family relationships found, so there is no tree to draw. ' +
+        'Individuals that are not linked to a family (FAMS/FAMC) are omitted.';
+    }
     return { output, warning, individualCount, familyCount };
   }
 

@@ -34,6 +34,7 @@ jobs:
       - name: Smoke-test converter
         run: |
           node --check gedcom2wiki.js
+          node tests/run.js
           node -e "
           const fs = require('fs');
           const gedcom2wiki = require('./gedcom2wiki.js');
